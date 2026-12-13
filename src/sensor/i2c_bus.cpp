@@ -19,9 +19,6 @@ I2cBus::I2cBus()
 }
 
 I2cBus::~I2cBus() {
-    if (m_initialized) {
-        i2c_driver_delete(m_port);
-    }
     if (m_mutex != nullptr) {
         vSemaphoreDelete(m_mutex);
     }
@@ -38,27 +35,10 @@ esp_err_t I2cBus::init() {
         return ESP_ERR_NO_MEM;
     }
 
-    i2c_config_t config = {};
-    config.mode = I2C_MODE_MASTER;
-    config.sda_io_num = kI2cSdaGpio;
-    config.scl_io_num = kI2cSclGpio;
-    config.sda_pullup_en = GPIO_PULLUP_ENABLE;
-    config.scl_pullup_en = GPIO_PULLUP_ENABLE;
-    config.master.clk_speed = kI2cClockSpeedHz;
-
-    esp_err_t err = i2c_param_config(m_port, &config);
-    if (err != ESP_OK) {
-        ESP_LOGE(kTag, "Failed to configure I2C parameters: %s", esp_err_to_name(err));
-        return err;
-    }
-
-    err = i2c_driver_install(m_port, config.mode, 0, 0, 0);
-    if (err != ESP_OK) {
-        ESP_LOGE(kTag, "Failed to install I2C driver: %s", esp_err_to_name(err));
-        return err;
-    }
-
-    err = i2cdev_init();
+    // NOTE: the I2C driver itself is installed lazily by the i2cdev library
+    // (used by the BMP280/TSL2561/OLED drivers). Installing it here as well
+    // makes i2cdev fail with "i2c driver install error".
+    esp_err_t err = i2cdev_init();
     if (err != ESP_OK) {
         ESP_LOGE(kTag, "Failed to initialize i2cdev library: %s", esp_err_to_name(err));
         return err;

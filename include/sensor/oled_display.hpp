@@ -5,6 +5,7 @@
 #include <cstdint>
 #include "esp_err.h"
 #include "driver/i2c.h"
+#include "i2cdev.h"
 
 namespace app::sensor {
 
@@ -29,6 +30,7 @@ private:
     void drawString(uint8_t x, uint8_t page, const char* str);
 
     i2c_port_t m_port;
+    i2c_dev_t m_dev;
     bool m_initialized;
     uint8_t m_buffer[128 * 8];
 };

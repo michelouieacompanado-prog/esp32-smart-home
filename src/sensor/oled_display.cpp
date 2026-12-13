@@ -116,6 +116,7 @@ const uint8_t kFont5x7[][5] = {
 
 OledDisplay::OledDisplay()
     : m_port(kI2cPort),
+      m_dev{},
       m_initialized(false) {
     std::memset(m_buffer, 0, sizeof(m_buffer));
 }
@@ -124,24 +125,38 @@ OledDisplay::~OledDisplay() {
 }
 
 esp_err_t OledDisplay::sendCommand(uint8_t command) {
-    uint8_t buffer[2] = {0x00, command};
-    return i2c_master_write_to_device(m_port, kSsd1306I2cAddress, buffer, sizeof(buffer), pdMS_TO_TICKS(100));
+    esp_err_t err = i2c_dev_take_mutex(&m_dev);
+    if (err != ESP_OK) {
+        return err;
+    }
+    err = i2c_dev_write_reg(&m_dev, 0x00, &command, 1);
+    i2c_dev_give_mutex(&m_dev);
+    return err;
 }
 
 esp_err_t OledDisplay::sendData(const uint8_t* data, size_t length) {
-    i2c_cmd_handle_t cmd = i2c_cmd_link_create();
-    i2c_master_start(cmd);
-    i2c_master_write_byte(cmd, (kSsd1306I2cAddress << 1) | I2C_MASTER_WRITE, true);
-    i2c_master_write_byte(cmd, 0x40, true);
-    i2c_master_write(cmd, data, length, true);
-    i2c_master_stop(cmd);
-    esp_err_t err = i2c_master_cmd_begin(m_port, cmd, pdMS_TO_TICKS(200));
-    i2c_cmd_link_delete(cmd);
+    esp_err_t err = i2c_dev_take_mutex(&m_dev);
+    if (err != ESP_OK) {
+        return err;
+    }
+    err = i2c_dev_write_reg(&m_dev, 0x40, data, length);
+    i2c_dev_give_mutex(&m_dev);
     return err;
 }
 
 esp_err_t OledDisplay::init(i2c_port_t port) {
     m_port = port;
+
+    m_dev.port = port;
+    m_dev.addr = kSsd1306I2cAddress;
+    m_dev.cfg.sda_io_num = kI2cSdaGpio;
+    m_dev.cfg.scl_io_num = kI2cSclGpio;
+    m_dev.cfg.master.clk_speed = 400000;
+    esp_err_t devErr = i2c_dev_create_mutex(&m_dev);
+    if (devErr != ESP_OK) {
+        ESP_LOGE(kTag, "Failed to create OLED i2c device mutex: %s", esp_err_to_name(devErr));
+        return devErr;
+    }
 
     // Standard SSD1306 initialization sequence
     const uint8_t initCommands[] = {
