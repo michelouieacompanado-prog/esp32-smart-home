@@ -69,6 +69,8 @@ void SensorTask::taskFunction(void* arg) {
     auto* self = static_cast<SensorTask*>(arg);
     TickType_t lastWakeTime = xTaskGetTickCount();
     const TickType_t periodTicks = pdMS_TO_TICKS(kSensorSamplePeriodMs);
+    const TickType_t cloudPeriodTicks = pdMS_TO_TICKS(kCloudReportPeriodMs);
+    TickType_t lastCloudReport = xTaskGetTickCount() - cloudPeriodTicks;  // report on first valid sample
 
     ESP_LOGI(kTag, "Sensor sampling loop started");
 
@@ -111,7 +113,12 @@ void SensorTask::taskFunction(void* arg) {
             ESP_LOGI(kTag, "Sampled: Temp=%.2f C, Lux=%lu -> Intensity=%u%%",
                      temperature, lux, lightIntensity);
 
-            self->m_sensorNode.reportReading(temperature, lightIntensity);
+            // Sample fast for the local display, but only send to the cloud periodically
+            TickType_t now = xTaskGetTickCount();
+            if ((now - lastCloudReport) >= cloudPeriodTicks) {
+                self->m_sensorNode.reportReading(temperature, lightIntensity);
+                lastCloudReport = now;
+            }
             xQueueOverwrite(self->m_readingQueue, &reading);
         } else {
             ESP_LOGW(kTag, "Sensor read failed; skipping cloud report to prevent bad data");

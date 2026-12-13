@@ -30,7 +30,8 @@ inline constexpr const char* kSensorTaskName = "sensor_task";
 constexpr uint32_t kSensorTaskStackSize = 4096;
 constexpr UBaseType_t kSensorTaskPriority = 5;
 constexpr BaseType_t kSensorTaskCoreId = 1;
-constexpr uint32_t kSensorSamplePeriodMs = 10000;
+constexpr uint32_t kSensorSamplePeriodMs = 1000;    // local sampling / OLED refresh rate
+constexpr uint32_t kCloudReportPeriodMs = 10000;    // how often readings are sent to RainMaker
 
 inline constexpr const char* kDisplayTaskName = "display_task";
 constexpr uint32_t kDisplayTaskStackSize = 4096;
