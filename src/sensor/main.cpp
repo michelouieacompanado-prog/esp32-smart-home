@@ -46,6 +46,9 @@ extern "C" void app_main() {
         g_i2cBus.unlock();
     }
 
+    // NVS + Wi-Fi must be initialised before the RainMaker node is created
+    ESP_ERROR_CHECK(g_network.init(g_eventGroup, app::sensor::kWifiConnectedBit));
+
     ESP_ERROR_CHECK(g_sensorNode.init(g_eventGroup, app::sensor::kMqttConnectedBit));
     ESP_ERROR_CHECK(g_sensorTask.start());
 
@@ -58,7 +61,6 @@ extern "C" void app_main() {
     g_displayTask = &displayTask;
     ESP_ERROR_CHECK(g_displayTask->start());
 
-    ESP_ERROR_CHECK(g_network.init(g_eventGroup, app::sensor::kWifiConnectedBit));
     ESP_ERROR_CHECK(g_network.start());
     ESP_ERROR_CHECK(g_sensorNode.start());
 

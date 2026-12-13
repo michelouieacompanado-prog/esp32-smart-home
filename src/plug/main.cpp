@@ -22,10 +22,11 @@ extern "C" void app_main() {
     ESP_LOGI(kTag, "Starting ESP32 Smart Plug firmware...");
 
     ESP_ERROR_CHECK(g_relay.init());
+    // NVS + Wi-Fi must be initialised before the RainMaker node is created
+    ESP_ERROR_CHECK(g_network.init());
     ESP_ERROR_CHECK(g_plugNode.init());
     ESP_ERROR_CHECK(g_plugTask.start());
     ESP_ERROR_CHECK(g_button.init(g_plugTask.getEventQueue()));
-    ESP_ERROR_CHECK(g_network.init());
     ESP_ERROR_CHECK(g_network.start());
     ESP_ERROR_CHECK(g_plugNode.start());
 

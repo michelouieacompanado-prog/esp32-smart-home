@@ -41,14 +41,14 @@ esp_err_t Network::init(EventGroupHandle_t eventGroup, EventBits_t connectedBit)
         return err;
     }
 
+    app_wifi_init();
+
     esp_event_handler_instance_t ipHandlerInstance;
     esp_event_handler_instance_t wifiHandlerInstance;
     esp_event_handler_instance_register(IP_EVENT, IP_EVENT_STA_GOT_IP,
                                         &Network::wifiEventHandler, this, &ipHandlerInstance);
     esp_event_handler_instance_register(WIFI_EVENT, WIFI_EVENT_STA_DISCONNECTED,
                                         &Network::wifiEventHandler, this, &wifiHandlerInstance);
-
-    app_wifi_init();
     ESP_LOGI(kTag, "Network subsystem initialized");
     return ESP_OK;
 }
