@@ -14,7 +14,7 @@ constexpr gpio_num_t kButtonGpio = GPIO_NUM_0;
 constexpr gpio_num_t kLedGpio = GPIO_NUM_2;
 
 // Active signal levels
-constexpr uint32_t kRelayActiveLevel = 1;
+constexpr uint32_t kRelayActiveLevel = 0;
 constexpr uint32_t kLedActiveLevel = 1;
 constexpr uint32_t kButtonActiveLevel = 0;
 
