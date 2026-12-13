@@ -31,7 +31,7 @@ constexpr uint32_t kSensorTaskStackSize = 4096;
 constexpr UBaseType_t kSensorTaskPriority = 5;
 constexpr BaseType_t kSensorTaskCoreId = 1;
 constexpr uint32_t kSensorSamplePeriodMs = 1000;    // local sampling / OLED refresh rate
-constexpr uint32_t kCloudReportPeriodMs = 3000;    // how often readings are sent to RainMaker
+constexpr uint32_t kCloudReportPeriodMs = 1000;    // how often readings are sent to RainMaker
 
 inline constexpr const char* kDisplayTaskName = "display_task";
 constexpr uint32_t kDisplayTaskStackSize = 4096;
