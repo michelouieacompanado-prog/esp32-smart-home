@@ -27,6 +27,7 @@ An enterprise-grade, two-device Smart Home system built for generic ESP32 DevKit
   - [5.3 Flash to ESP32 Hardware](#53-flash-to-esp32-hardware)
   - [5.4 Serial Monitor](#54-serial-monitor)
   - [5.5 Execute Unit Tests](#55-execute-unit-tests)
+  - [5.6 Static Code Analysis](#56-static-code-analysis)
 - [6. ESP RainMaker Phone App & Provisioning](#6-esp-rainmaker-phone-app--provisioning)
 - [7. Cloud & Automation Workflows](#7-cloud--automation-workflows)
   - [7.1 Schedules](#71-schedules)
@@ -247,6 +248,69 @@ The mathematical transformation (`luxToLightIntensity`) is isolated in `include/
 g++ -Iinclude -I"C:\Users\User\.platformio\packages\framework-espidf@3.50201.240515\components\unity\unity\src" "C:\Users\User\.platformio\packages\framework-espidf@3.50201.240515\components\unity\unity\src\unity.c" test/test_sensor_logic.cpp -o test_sensor_logic
 ./test_sensor_logic
 ```
+
+**Test output (7/7 passed):**
+
+![Unit test results](docs/images/unit-test-results.png)
+
+| # | Test | What it checks |
+|:---|:---|:---|
+| 1 | `testLuxToLightIntensityZero` | 0 lux maps to 0% |
+| 2 | `testLuxToLightIntensityMidpoint` | Half of the maximum maps to 50% |
+| 3 | `testLuxToLightIntensityFullScale` | The maximum maps to 100% |
+| 4 | `testLuxToLightIntensitySaturation` | Values above the maximum are capped at 100% |
+| 5 | `testLuxToLightIntensityQuarterScale` | A quarter of the maximum maps to 25% |
+| 6 | `testLuxToLightIntensityCustomMaxLux` | A custom maximum changes the scale correctly |
+| 7 | `testLuxToLightIntensityZeroMaxLuxProtection` | A maximum of zero does not divide by zero |
+
+**Result:** `7 Tests 0 Failures 0 Ignored` — status `OK`.
+
+### 5.6 Static Code Analysis
+
+Static analysis uses PlatformIO's built-in checker with **cppcheck** and **clang-tidy**. The settings are in `platformio.ini` (`check_tool`, `check_flags`, `check_severity`, `check_skip_packages`).
+
+```bash
+# Analyse the smart plug firmware
+pio check -e plug
+
+# Analyse the environmental sensor firmware
+pio check -e sensor
+```
+
+**Smart Plug results:**
+
+![Static analysis - plug](docs/images/static-analysis-plug.png)
+
+**Environmental Sensor results:**
+
+![Static analysis - sensor](docs/images/static-analysis-sensor.png)
+
+**Run summary:**
+
+| Environment | Tool | Status | Duration |
+|:---|:---|:---|:---|
+| `plug` | cppcheck | PASSED | 8.4 s |
+| `plug` | clang-tidy | PASSED | 27.0 s |
+| `sensor` | cppcheck | PASSED | 8.2 s |
+| `sensor` | clang-tidy | PASSED | 19.1 s |
+
+**Findings by component:**
+
+| Component | HIGH | MEDIUM | LOW |
+|:---|:---:|:---:|:---:|
+| `include/common` | 0 | 22 | 0 |
+| `include/plug` | 0 | 24 | 0 |
+| `include/sensor` | 0 | 55 | 0 |
+| `src/common` | 0 | 40 | 0 |
+| `src/plug` | 0 | 53 | 0 |
+| `src/sensor` | 0 | 147 | 0 |
+| `managed_components/esp_idf_lib_helpers` | 7 | 0 | 0 |
+| **Total** | **7** | **341** | **0** |
+
+**Analysis:**
+- The project's own code has **no HIGH-severity findings**. The 7 HIGH findings are in `esp_idf_lib_helpers`, a third-party library downloaded by the ESP-IDF Component Manager, so they are outside this project's code.
+- The MEDIUM warnings shown in the output are style and modernisation suggestions from clang-tidy, such as trailing return types, variables declared without an initial value, variables that could be `const`, and uppercase float literal suffixes (`1.0F` instead of `1.0f`). They do not indicate functional bugs.
+- Both environments report the same totals because `pio check` scans the whole `src` and `include` tree and not only the files built for one device.
 
 ---
 
