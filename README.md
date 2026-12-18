@@ -1,3 +1,6 @@
+<div align="center">
+
+
 # ESP32 Smart Home System (ESP-IDF / ESP RainMaker)
 
 [![PlatformIO](https://img.shields.io/badge/PlatformIO-Core%206.2+-orange.svg)](https://platformio.org/)
@@ -6,6 +9,23 @@
 [![Cloud](https://img.shields.io/badge/Cloud-ESP%20RainMaker-green.svg)](https://rainmaker.espressif.com/)
 [![Tests](https://img.shields.io/badge/Unit%20Tests-7%2F7%20Passed-brightgreen.svg)](#45-execute-unit-tests)
 [![License](https://img.shields.io/badge/License-Apache%202.0-lightgrey.svg)](LICENSE)
+
+</div>
+
+<br>
+
+
+
+**Authors:**  
+Miche Louie B. Acompañado  
+Shyane Novelle R. Canayan  
+Emmery Mendoza  
+
+**Program:** BS Computer Applications — Mindanao State University – Iligan Institute of Technology (MSU-IIT)  
+**Course:** BCA152 – Microcontrollers  
+**Instructor:** Asst. Prof. Paul Rodolf P. Castor, M.Sc.
+
+---
 
 An enterprise-grade, two-device Smart Home system built for generic ESP32 DevKit boards using ESP-IDF (C++17) via PlatformIO and ESP RainMaker. This project adapts Chapter 9 ("Project – Smart Home") of *"Developing IoT Projects with ESP32, 2nd Edition"*, featuring clean FreeRTOS concurrency architecture, hardware interrupts, software timers, thread-safe I2C bus arbitration, and native host unit testing.
 
