@@ -354,10 +354,22 @@ pio check -e sensor
 
 The smart plug does not depend on the cloud to switch. Pressing the physical button (GPIO 0, BOOT) toggles the relay and status LED directly through the ISR → debounce timer → `PlugTask` queue path, so the plug still works with **no ESP RainMaker app and no voice assistant** involved. In the photos below, the sensor node's OLED shows `W:-- M:--` (Wi-Fi and MQTT both down), confirming that neither the cloud nor Alexa is connected during the test.
 
-| Before pressing the button (OFF) | After pressing the button (ON) |
-|:---:|:---:|
-| ![Plug OFF - relay and LED off, no cloud connection](docs/images/plug-button-off.jpg) | ![Plug ON - relay and LED on after button press, no cloud connection](docs/images/plug-button-on.jpg) |
-| Relay indicator and external LED are off. | Relay indicator and external LED are on. |
+<table>
+  <tr>
+    <th align="center">Before pressing the button (OFF)</th>
+    <th align="center">After pressing the button (ON)</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/plug-button-off.jpg" width="400" alt="Plug OFF - relay and LED off, no cloud connection"></td>
+    <td align="center"><img src="docs/images/plug-button-on.jpeg" width="400" alt="Plug ON - relay and LED on after button press, no cloud connection"></td>
+  </tr>
+  <tr>
+    <td align="center">Relay indicator and external LED are off.</td>
+    <td align="center">Relay indicator and external LED are on.</td>
+  </tr>
+</table>
+
+
 
 ---
 
