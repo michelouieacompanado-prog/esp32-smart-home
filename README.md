@@ -49,6 +49,7 @@ An enterprise-grade, two-device Smart Home system built for generic ESP32 DevKit
   - [5.5 Execute Unit Tests](#55-execute-unit-tests)
   - [5.6 Static Code Analysis](#56-static-code-analysis)
 - [6. ESP RainMaker Phone App & Provisioning](#6-esp-rainmaker-phone-app--provisioning)
+  - [6.1 Local Button Control (No RainMaker, No Voice Assistant)](#61-local-button-control-no-rainmaker-no-voice-assistant)
 - [7. Cloud & Automation Workflows](#7-cloud--automation-workflows)
   - [7.1 Schedules](#71-schedules)
   - [7.2 Scenes](#72-scenes)
@@ -348,6 +349,15 @@ pio check -e sensor
 4. **Dashboard View**:
    - **Plug**: Displays a toggle switch named "power". Toggling updates the physical relay (GPIO 19) and onboard LED (GPIO 2) instantaneously.
    - **Sensor**: Displays real-time temperature (°C) and light intensity (%) gauges updated every 10 seconds.
+
+### 6.1 Local Button Control (No RainMaker, No Voice Assistant)
+
+The smart plug does not depend on the cloud to switch. Pressing the physical button (GPIO 0, BOOT) toggles the relay and status LED directly through the ISR → debounce timer → `PlugTask` queue path, so the plug still works with **no ESP RainMaker app and no voice assistant** involved. In the photos below, the sensor node's OLED shows `W:-- M:--` (Wi-Fi and MQTT both down), confirming that neither the cloud nor Alexa is connected during the test.
+
+| Before pressing the button (OFF) | After pressing the button (ON) |
+|:---:|:---:|
+| ![Plug OFF - relay and LED off, no cloud connection](docs/images/plug-button-off.jpg) | ![Plug ON - relay and LED on after button press, no cloud connection](docs/images/plug-button-on.jpg) |
+| Relay indicator and external LED are off. | Relay indicator and external LED are on. |
 
 ---
 
